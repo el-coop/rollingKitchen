@@ -6,6 +6,7 @@ return [
 	'delete' => 'Verwijderen',
 	'add' => 'Toevoegen',
 	'save' => 'Opslaan',
+	'saveAndResend' => 'Opslaan en opnieuw verzenden',
 	'updateSuccess' => 'Update succesvol',
 	'tryLater' => 'Probeer het later opnieuw',
 	'operationFiled' => 'Operation failed',

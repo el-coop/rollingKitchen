@@ -49,7 +49,7 @@
                         :pivotX="modal.pivotX" :pivotY="modal.pivotY">
             <DynamicForm v-if="object" :headers="headers" :init-fields="!formFromUrl ? formFields : null"
                          :method="method" :url="url"
-                         @object-update="updateObject" :extra-data="extraData" :button-text="formButtonText">
+                         @object-update="updateObject" :extra-data="extraData" :button-text="modalButtonText">
             </DynamicForm>
         </ModalComponent>
     </div>
@@ -73,6 +73,11 @@ export default {
                 return $translations.save;
             }
 
+        },
+
+        formButtonTextCallback: {
+            type: Function,
+            default: null
         },
 
         modal: {
@@ -259,6 +264,13 @@ export default {
     },
 
     computed: {
+
+        modalButtonText() {
+            if (this.formButtonTextCallback) {
+                return this.formButtonTextCallback(this.object);
+            }
+            return this.formButtonText;
+        },
 
         formFields() {
             const fields = [];

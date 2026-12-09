@@ -6,6 +6,7 @@ return [
     'delete' => 'Delete',
     'add' => 'Add',
     'save' => 'Save',
+    'saveAndResend' => 'Save and resend',
     'updateSuccess' => 'Update successful',
     'tryLater' => 'Please try again later',
     'operationFiled' => 'Operation failed',
