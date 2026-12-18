@@ -105,5 +105,12 @@ return [
     'name_nl' => 'Nederlandse naam',
     'limit' => 'Limit',
     'condition' => 'Voorwaarden',
+    'credit' => 'Crediteren',
+    'creditInvoice' => 'Factuur crediteren',
+    'creditQuestion' => 'Wat wil je crediteren van deze factuur?',
+    'creditFull' => 'De hele factuur',
+    'creditPart' => 'Een deel van de factuur',
+    'leftToCredit' => 'Nog te crediteren',
+    'creditCreated' => 'De creditfactuur is als concept opgeslagen. Open hem om hem te controleren en te versturen.',
     'duplicate' => 'Kopiëren',
 ];

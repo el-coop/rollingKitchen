@@ -20,7 +20,7 @@
 						</component>
 					</div>
 					<dynamic-form
-							:url="`{{Request::url() }}/${object.owner_type.substring(11).toLowerCase()}/${object.owner_id}/${object.id}`"
+							:url="object.credited_invoice_id ? `{{Request::url() }}/credit/${object.id}` : `{{Request::url() }}/${object.owner_type.substring(11).toLowerCase()}/${object.owner_id}/${object.id}`"
 							:on-data-update="onUpdate"
 							:button-text="object.number != 0 ? $translations.saveAndResend : $translations.save"></dynamic-form>
 					<div class="mt-4">
@@ -30,6 +30,13 @@
 	    						@lang('admin/invoices.managePayments')
     						</button>
                         </invoice-payments-modal>
+					</div>
+					<div class="mt-4" v-if="object.number != 0 && !object.credited_invoice_id">
+						<credit-invoice-modal #default="{open}" :invoice-id="object.id" :on-create="onUpdate">
+							<button class="button is-fullwidth is-info" @click="open">
+								@lang('vue.creditInvoice')
+							</button>
+						</credit-invoice-modal>
 					</div>
 				</template>
 			</template>

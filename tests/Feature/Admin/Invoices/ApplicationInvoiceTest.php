@@ -1401,6 +1401,50 @@ class ApplicationInvoiceTest extends TestCase {
         Queue::assertNothingPushed();
     }
 
+    public function test_draft_from_previous_year_is_numbered_in_current_year_when_sent() {
+        Queue::fake();
+
+        $prefix = app('settings')->get('registration_year');
+        $number = Invoice::getNumber();
+        $this->draftInvoice->prefix = $prefix - 1;
+        $this->draftInvoice->save();
+
+        $this->actingAs($this->user)->patch(action('Admin\ApplicationInvoiceController@update', [
+            'application' => $this->application,
+            'invoice' => $this->draftInvoice,
+        ]), [
+            'tax' => 21,
+            'recipient' => $this->kitchen->email,
+            'message' => 'test',
+            'subject' => 'test subject',
+            'items' => [[
+                'quantity' => 1,
+                'unitPrice' => 1,
+                'item' => 'test',
+            ]],
+            'send' => true,
+        ])->assertSuccessful();
+
+        $this->assertDatabaseHas('invoices', [
+            'id' => $this->draftInvoice->id,
+            'prefix' => $prefix,
+            'number' => $number,
+            'number_datatable' => "{$prefix}-{$number}",
+        ]);
+    }
+
+    public function test_admin_existing_invoice_form_keeps_saved_tax() {
+        $this->draftInvoice->tax = 0;
+        $this->draftInvoice->save();
+
+        $response = $this->actingAs($this->user)->get(action('Admin\ApplicationInvoiceController@edit', [
+            'application' => $this->application,
+            'invoice' => $this->draftInvoice,
+        ]))->assertSuccessful();
+
+        $this->assertSame(0, collect($response->json())->firstWhere('name', 'items')['tax']);
+    }
+
     public function test_guest_cant_delete_invoice() {
         $this->delete(action('Admin\ApplicationInvoiceController@destroy', $this->invoices->first()))->assertRedirect(action('Auth\LoginController@login'));
     }
@@ -1422,6 +1466,36 @@ class ApplicationInvoiceTest extends TestCase {
         $this->actingAs($this->user)->delete(action('Admin\ApplicationInvoiceController@destroy', $invoice))->assertSuccessful();
         $this->assertDatabaseMissing('invoices', ['id' => $invoice->id]);
 
+    }
+
+    public function test_admin_can_preview_new_invoice() {
+        Queue::fake();
+        $this->kitchen->user->data = [1 => 'test', 2 => 'test', 3 => 'test', 4 => 'test', 5 => 'test'];
+        $this->kitchen->user->save();
+        $response = $this->actingAs($this->user)->post(action('Admin\ApplicationInvoiceController@store', $this->application), [
+            'items' => [['quantity' => 1, 'unitPrice' => 10, 'item' => 'test']],
+            'tax' => 21,
+            'file_download' => true
+        ])->assertSuccessful();
+
+        $prefix = app('settings')->get('registration_year');
+        $this->assertPdfDownload($response, "{$prefix}-0.pdf");
+        Queue::assertNothingPushed();
+    }
+
+    public function test_admin_can_preview_existing_invoice() {
+        Queue::fake();
+        $this->kitchen->user->data = [1 => 'test', 2 => 'test', 3 => 'test', 4 => 'test', 5 => 'test'];
+        $this->kitchen->user->save();
+        $invoice = $this->invoices->first();
+        $response = $this->actingAs($this->user)->patch(action('Admin\ApplicationInvoiceController@update', [$this->application, $invoice]), [
+            'items' => [['quantity' => 1, 'unitPrice' => 10, 'item' => 'test']],
+            'tax' => 21,
+            'file_download' => true
+        ])->assertSuccessful();
+
+        $this->assertPdfDownload($response, "{$invoice->formattedNumber}.pdf");
+        Queue::assertNothingPushed();
     }
 
     public function test_developer_can_delete_invoice() {

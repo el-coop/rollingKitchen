@@ -1,6 +1,6 @@
 <template>
     <div class="field">
-        <div class="box" v-if="!(field.individualTax || false)">
+        <div class="box" v-if="!(field.individualTax || false) && !field.credit">
             <label class="label" v-text="$translations.stagingFee"/>
             <label class="label" v-text="$translations.revenueIncluding"/>
             <input type="number" min="0" class="input" v-model="stagingRevenue">
@@ -124,7 +124,7 @@ export default {
         }
 
         const headers = ['quantity', 'unitPrice', 'item', 'total'];
-        let tax = 21;
+        let tax = this.field.tax ?? 21;
 
         if (this.field.individualTax || false) {
             headers.splice(-2, 0, 'vat');

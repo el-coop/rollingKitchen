@@ -43,6 +43,13 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'userType:' . \App\M
             Route::patch('/{invoice}/{invoicePayment}', 'ApplicationInvoiceController@updatePayment');
         });
 
+        Route::group(['prefix' => 'credit'], function () {
+            Route::get('/new/{invoice}', 'CreditInvoiceController@create');
+            Route::post('/new/{invoice}', 'CreditInvoiceController@store');
+            Route::get('/{invoice}', 'CreditInvoiceController@edit');
+            Route::patch('/{invoice}', 'CreditInvoiceController@update');
+        });
+
         Route::group(['prefix' => 'application'], function () {
             Route::get('/{application}', 'ApplicationInvoiceController@create');
             Route::post('/{application}', 'ApplicationInvoiceController@store');

@@ -36,7 +36,7 @@ class InvoiceService {
     }
 
 
-    public function generate($number, $items, $extra, $tax = null, $date = null, ) {
+    public function generate($number, $items, $extra, $tax = null, $date = null, $creditedNumber = null) {
         $settings = app('settings');
 
         $invoice = InvoiceFile::make()
@@ -60,6 +60,10 @@ class InvoiceService {
                 'zip' => $this->recipient->data[3],
                 'city' => $this->recipient->data[4],
             ]);
+
+        if ($creditedNumber) {
+            $invoice->credit($creditedNumber)->notes(null);
+        }
 
         foreach ($items as $item) {
             if (is_array($item)) {

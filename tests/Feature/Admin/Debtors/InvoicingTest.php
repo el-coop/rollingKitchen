@@ -290,6 +290,38 @@ class InvoicingTest extends TestCase {
         Queue::assertPushed(SendDebtorInvoice::class);
     }
 
+    public function test_draft_from_previous_year_is_numbered_in_current_year_when_sent() {
+        Queue::fake();
+
+        $prefix = app('settings')->get('registration_year');
+        $number = Invoice::getNumber();
+        $this->draftInvoice->prefix = $prefix - 1;
+        $this->draftInvoice->save();
+
+        $this->actingAs($this->user)->patch(action('Admin\DebtorInvoiceController@update', [
+            'debtor' => $this->debtor,
+            'invoice' => $this->draftInvoice,
+        ]), [
+            'recipient' => $this->debtor->email,
+            'message' => 'test',
+            'subject' => 'test subject',
+            'items' => [[
+                'quantity' => 1,
+                'unitPrice' => 1,
+                'tax' => 21,
+                'item' => 'test',
+            ]],
+            'send' => true,
+        ])->assertSuccessful();
+
+        $this->assertDatabaseHas('invoices', [
+            'id' => $this->draftInvoice->id,
+            'prefix' => $prefix,
+            'number' => $number,
+            'number_datatable' => "{$prefix}-{$number}",
+        ]);
+    }
+
     public function test_new_invoice_validation() {
 
         Queue::fake();
@@ -744,5 +776,29 @@ class InvoicingTest extends TestCase {
         Queue::assertNothingPushed();
     }
 
+    public function test_admin_can_preview_new_invoice() {
+        Queue::fake();
+        $response = $this->actingAs($this->user)->post(action('Admin\DebtorInvoiceController@store', $this->debtor), [
+            'items' => [['quantity' => 1, 'unitPrice' => 10, 'item' => 'test', 'tax' => 21]],
+            'tax' => 21,
+            'file_download' => true
+        ])->assertSuccessful();
 
+        $prefix = app('settings')->get('registration_year');
+        $this->assertPdfDownload($response, "{$prefix}-0.pdf");
+        Queue::assertNothingPushed();
+    }
+
+    public function test_admin_can_preview_existing_invoice() {
+        Queue::fake();
+        $invoice = $this->invoices->first();
+        $response = $this->actingAs($this->user)->patch(action('Admin\DebtorInvoiceController@update', [$this->debtor, $invoice]), [
+            'items' => [['quantity' => 1, 'unitPrice' => 10, 'item' => 'test', 'tax' => 21]],
+            'tax' => 21,
+            'file_download' => true
+        ])->assertSuccessful();
+
+        $this->assertPdfDownload($response, "{$invoice->formattedNumber}.pdf");
+        Queue::assertNothingPushed();
+    }
 }

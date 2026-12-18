@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\BandMember\UpdateBandMemberRequest;
 use App\Models\Band;
 use App\Models\BandMember;
 use App\Services\BandMemberService;
+use App\Services\PdfDownload;
 use Crypt;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -57,6 +58,6 @@ class BandMemberController extends Controller {
 		$pdf->loadHtml(View::make('admin.bandMember.pdf', compact('data', 'images')));
 		$pdf->render();
 		
-		return $pdf->stream("{$bandMember->user->name}.pdf");
+		return PdfDownload::make($pdf, $bandMember->user->name);
 	}
 }

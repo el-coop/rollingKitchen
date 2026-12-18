@@ -105,6 +105,13 @@ return [
     'name_nl' => 'Dutch Name',
     'limit' => 'Limit',
     'condition' => 'Conditions',
+    'credit' => 'Credit',
+    'creditInvoice' => 'Credit invoice',
+    'creditQuestion' => 'What do you want to credit from this invoice?',
+    'creditFull' => 'The entire invoice',
+    'creditPart' => 'A part of the invoice',
+    'leftToCredit' => 'Left to credit',
+    'creditCreated' => 'The credit invoice is saved as a draft. Open it to check and send it.',
     'duplicate' => 'Duplicate'
 
 ];

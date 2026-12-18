@@ -14,7 +14,8 @@ return [
 	'preview' => 'Voorbeeldweergave',
 	'send' => 'Zenden',
 	'fee' => 'Inschrijfgeld',
-	'subtotal' => 'Subtotaal',
+	'totalExcludingTax' => 'Totaal ex BTW',
+	'totalTax' => 'Totaal :tax % BTW',
 	'items' => 'Items',
 	'customerDetails' => 'Klantgegevens',
 	'businessDetails' => 'Bedrijfsgegevens',
@@ -35,6 +36,14 @@ return [
     'terms' => 'Betalingen',
     'payNow' => '25% Aanbetaling ',
     'payLater' => '75% Restantbetaling',
+    'creditInvoice' => 'Creditfactuur',
+    'creditedInvoice' => 'Creditering van factuur',
+    'notCreditable' => 'Deze factuur kan niet gecrediteerd worden',
+    'creditQuantityTooHigh' => 'De hoeveelheid is hoger dan de hoeveelheid op de factuur',
+    'creditNothingSelected' => 'Selecteer minimaal één regel om te crediteren',
+    'creditTooHigh' => 'Het creditbedrag is hoger dan het bedrag dat nog gecrediteerd kan worden op deze factuur',
+    'creditNotNegative' => 'Het totaal van een creditfactuur moet negatief zijn',
+    'hasCredits' => 'Deze factuur heeft een creditfactuur. Verwijder eerst de creditfactuur',
     'sent' => 'Verzonden'
 
 

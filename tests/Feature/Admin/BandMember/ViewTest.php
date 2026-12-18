@@ -65,12 +65,12 @@ class ViewTest extends TestCase {
 	}
 
 	public function test_admin_can_see_band_member_pdf() {
-		//THIS IS IMPOSSIBLE TO TEST
-		$this->assertTrue(true);
+		$response = $this->actingAs($this->admin)->get(action('Admin\BandMemberController@pdf', $this->bandMember->user))->assertSuccessful();
+		$this->assertPdfDownload($response, "{$this->bandMember->name}.pdf");
 	}
 
 	public function test_accountant_can_see_band_member_pdf() {
-		//THIS IS IMPOSSIBLE TO TEST
-		$this->assertTrue(true);
+		$response = $this->actingAs($this->accountant)->get(action('Admin\BandMemberController@pdf', $this->bandMember->user))->assertSuccessful();
+		$this->assertPdfDownload($response, "{$this->bandMember->name}.pdf");
 	}
 }

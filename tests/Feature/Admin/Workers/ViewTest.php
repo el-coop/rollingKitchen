@@ -75,12 +75,12 @@ class ViewTest extends TestCase {
 	}
 
 	public function test_admin_can_see_worker_pdf() {
-		//THIS IS IMPOSSIBLE TO TEST
-		$this->assertTrue(true);
+		$response = $this->actingAs($this->admin)->get(action('Admin\WorkerController@pdf', $this->worker->user))->assertSuccessful();
+		$this->assertPdfDownload($response, "{$this->worker->name}.pdf");
 	}
 
 	public function test_accountant_can_see_worker_pdf() {
-		//THIS IS IMPOSSIBLE TO TEST
-		$this->assertTrue(true);
+		$response = $this->actingAs($this->accountant)->get(action('Admin\WorkerController@pdf', $this->worker->user))->assertSuccessful();
+		$this->assertPdfDownload($response, "{$this->worker->name}.pdf");
 	}
 }

@@ -23,13 +23,17 @@
             : </b> {{ ucfirst($invoice->date->isoFormat('dddd DD MMMM Y')) }}
         <br/>
         @if ($invoice->number)
-            <b>@lang('admin/invoices.invoice',[],$invoice->language) #: </b> {{ $invoice->number }}
+            <b>@lang($invoice->creditedNumber ? 'admin/invoices.creditInvoice' : 'admin/invoices.invoice',[],$invoice->language) #: </b> {{ $invoice->number }}
+        @endif
+        @if ($invoice->creditedNumber)
+            <br/>
+            <b>@lang('admin/invoices.creditedInvoice',[],$invoice->language) #: </b> {{ $invoice->creditedNumber }}
         @endif
         <br/>
     </div>
 </div>
 <br/>
-<h2>@lang('global.title',[],$invoice->language) {{ $invoice->number ? '#' . $invoice->number : '' }}</h2>
+<h2>@lang('global.title',[],$invoice->language) @if($invoice->creditedNumber) @lang('admin/invoices.creditInvoice',[],$invoice->language) @endif {{ $invoice->number ? '#' . $invoice->number : '' }}</h2>
 <div style="clear:both; position:relative;">
     <div style="position:absolute; left:0pt; width:250pt;">
         <h4>@lang('admin/invoices.businessDetails',[],$invoice->language):</h4>
@@ -97,18 +101,18 @@
             <tbody>
             <tr>
                 <td>
-                    <b>@lang('admin/invoices.subtotal',[],$invoice->language)</b>
+                    <b>@lang('admin/invoices.totalExcludingTax',[],$invoice->language)</b>
                 </td>
                 <td>{{ $invoice->formatCurrency()->symbol }} {{ $invoice->subTotalPriceFormatted() }}</td>
             </tr>
-            <tr>
-                <td>
-                    <b>
-                        @lang('vue.vat',[],$invoice->language) {{ $invoice->tax_type == 'percentage' ? '(' . $invoice->tax . '%)' : '' }}
-                    </b>
-                </td>
-                <td>{{ $invoice->formatCurrency()->symbol }} {{ $invoice->taxPriceFormatted() }}</td>
-            </tr>
+            @foreach($invoice->taxRatesFormatted() as $rate => $amount)
+                <tr>
+                    <td>
+                        <b>@lang('admin/invoices.totalTax',['tax' => $rate],$invoice->language)</b>
+                    </td>
+                    <td>{{ $invoice->formatCurrency()->symbol }} {{ $amount }}</td>
+                </tr>
+            @endforeach
             @if($invoice->extraAmount != 0)
                 <tr>
                     <td>

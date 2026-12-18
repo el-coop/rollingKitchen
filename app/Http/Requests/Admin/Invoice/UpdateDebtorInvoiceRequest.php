@@ -56,16 +56,7 @@ class UpdateDebtorInvoiceRequest extends FormRequest {
     public function commit() {
         $this->invoice = $this->route('invoice');
         if ($this->has('send') && $this->invoice->number == 0) {
-            $number = Invoice::getNumber();
-            $prefix = $this->invoice->prefix;
-            if (strlen($number) == 1) {
-                $this->invoice->number_datatable = "$prefix-00$number";
-            } elseif (strlen($number) == 2) {
-                $this->invoice->number_datatable = "$prefix-0$number";
-            } else {
-                $this->invoice->number_datatable = "$prefix-$number";
-            }
-            $this->invoice->number = $number;
+            $this->invoice->assignNumber();
         }
         $debtor = $this->invoice->owner;
         $number = $this->invoice->formattedNumber;
@@ -77,7 +68,6 @@ class UpdateDebtorInvoiceRequest extends FormRequest {
         }
         $this->invoice->items()->delete();
         $this->invoice->tax = 0;
-        $total = 0;
         foreach ($this->input('items') as $item) {
             $invoiceItem = new InvoiceItem;
             $invoiceItem->quantity = $item['quantity'];
@@ -85,11 +75,9 @@ class UpdateDebtorInvoiceRequest extends FormRequest {
             $invoiceItem->unit_price = $item['unitPrice'];
             $invoiceItem->tax = $item['tax'];
             $this->invoice->items()->save($invoiceItem);
-
-            $total += $item['quantity'] * $item['unitPrice'] * (1 + $item['tax'] / 100);
         }
 
-        $this->invoice->amount = $total;
+        $this->invoice->amount = Invoice::totalWithTax($this->input('items'));
         $this->invoice->extra_amount = $this->extra_amount;
         $this->invoice->extra_name = $this->extra_name;
         $this->invoice->note = $this->note;
