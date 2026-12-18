@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Accountant;
 use App\Models\Admin;
 use App\Models\ArtistManager;
 use App\Models\BandAdmin;
