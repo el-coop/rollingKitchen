@@ -77,23 +77,26 @@ class IndividualTaxInvoice extends InvoiceFile {
         return $this->formatNumber(($this->taxPrice() + $this->subTotalPrice() + $this->extraAmount) * $partial - ($roundDown ? 0.005 : 0));
     }
 
-
-    public function taxPriceFormatted($tax_rate = null) {
-        return $this->formatNumber($this->taxPrice());
+    private function taxPrice() {
+        return $this->taxRates()->sum();
     }
 
-    private function taxPrice() {
+    private function taxRates() {
         if ($this->tax_type == 'percentage') {
-            return $this->subTotalPrice() * $this->tax / 100;
+            return collect([$this->tax => round($this->subTotalPrice() * $this->tax / 100, 2)]);
         }
 
-        if ($this->tax_type == 'individual') {
-            return $this->items->sum(function($item) {
-                return $item['price'] * $item['amount'] * $item['tax'] / 100;
-            });
-        }
+        return $this->items->groupBy('tax')->map(function($items, $tax) {
+            return round($items->sum(function($item) {
+                return $item['price'] * $item['amount'];
+            }) * $tax / 100, 2);
+        })->sortKeysDesc();
+    }
 
-        return $this->tax;
+    public function taxRatesFormatted() {
+        return $this->taxRates()->map(function($amount) {
+            return $this->formatNumber($amount);
+        });
     }
 
     public function taxType($type) {

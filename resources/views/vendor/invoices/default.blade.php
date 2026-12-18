@@ -97,18 +97,18 @@
             <tbody>
             <tr>
                 <td>
-                    <b>@lang('admin/invoices.subtotal',[],$invoice->language)</b>
+                    <b>@lang('admin/invoices.totalExcludingTax',[],$invoice->language)</b>
                 </td>
                 <td>{{ $invoice->formatCurrency()->symbol }} {{ $invoice->subTotalPriceFormatted() }}</td>
             </tr>
-            <tr>
-                <td>
-                    <b>
-                        @lang('vue.vat',[],$invoice->language) {{ $invoice->tax_type == 'percentage' ? '(' . $invoice->tax . '%)' : '' }}
-                    </b>
-                </td>
-                <td>{{ $invoice->formatCurrency()->symbol }} {{ $invoice->taxPriceFormatted() }}</td>
-            </tr>
+            @foreach($invoice->taxRatesFormatted() as $rate => $amount)
+                <tr>
+                    <td>
+                        <b>@lang('admin/invoices.totalTax',['tax' => $rate],$invoice->language)</b>
+                    </td>
+                    <td>{{ $invoice->formatCurrency()->symbol }} {{ $amount }}</td>
+                </tr>
+            @endforeach
             @if($invoice->extraAmount != 0)
                 <tr>
                     <td>

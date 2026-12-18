@@ -42,6 +42,17 @@ class Invoice extends Model {
         return "{$padding}{$number}";
     }
 
+    static function totalWithTax($items) {
+        $total = collect($items)->groupBy('tax')->map(function ($items, $tax) {
+            $subtotal = $items->sum(function ($item) {
+                return $item['quantity'] * $item['unitPrice'];
+            });
+            return $subtotal + round($subtotal * $tax / 100, 2);
+        })->sum();
+
+        return round($total, 2);
+    }
+
     public function assignNumber() {
         $this->prefix = app('settings')->get('registration_year');
         $this->number = static::getNumber();

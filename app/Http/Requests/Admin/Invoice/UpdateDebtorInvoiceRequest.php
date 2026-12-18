@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Invoice;
 
 use App\Jobs\SendDebtorInvoice;
+use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Services\InvoiceService;
 use Illuminate\Foundation\Http\FormRequest;
@@ -67,7 +68,6 @@ class UpdateDebtorInvoiceRequest extends FormRequest {
         }
         $this->invoice->items()->delete();
         $this->invoice->tax = 0;
-        $total = 0;
         foreach ($this->input('items') as $item) {
             $invoiceItem = new InvoiceItem;
             $invoiceItem->quantity = $item['quantity'];
@@ -75,11 +75,9 @@ class UpdateDebtorInvoiceRequest extends FormRequest {
             $invoiceItem->unit_price = $item['unitPrice'];
             $invoiceItem->tax = $item['tax'];
             $this->invoice->items()->save($invoiceItem);
-
-            $total += $item['quantity'] * $item['unitPrice'] * (1 + $item['tax'] / 100);
         }
 
-        $this->invoice->amount = $total;
+        $this->invoice->amount = Invoice::totalWithTax($this->input('items'));
         $this->invoice->extra_amount = $this->extra_amount;
         $this->invoice->extra_name = $this->extra_name;
         $this->invoice->note = $this->note;

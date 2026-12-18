@@ -77,7 +77,6 @@ class GenerateDebtorInvoiceRequest extends FormRequest {
             }
         }
         $this->debtor->invoices()->save($invoice);
-        $total = 0;
         foreach ($this->input('items') as $item) {
             $invoiceItem = new InvoiceItem;
             $invoiceItem->quantity = $item['quantity'];
@@ -85,14 +84,12 @@ class GenerateDebtorInvoiceRequest extends FormRequest {
             $invoiceItem->unit_price = $item['unitPrice'];
             $invoiceItem->tax = $item['tax'];
             $invoice->items()->save($invoiceItem);
-
-            $total += $item['quantity'] * $item['unitPrice'] * (1 + $item['tax'] / 100);
         }
 
         $invoice->extra_name = $this->extra_name;
         $invoice->extra_amount = $this->extra_amount;
         $invoice->note = $this->note;
-        $invoice->amount = $total;
+        $invoice->amount = Invoice::totalWithTax($this->input('items'));
         $invoice->save();
         if ($toSend){
             SendDebtorInvoice::dispatch($invoice, $this->input('recipient'), $this->input('subject'), $this->input('message'), collect([
