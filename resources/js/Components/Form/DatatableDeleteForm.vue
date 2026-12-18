@@ -37,6 +37,8 @@
                 this.buttonClass = 'is-danger';
                 if (response.status === 200 || response.status === 204 ){
                     this.$emit('success');
+                } else if (response.status === 422) {
+                    this.$toast.error(response.data.message);
                 }
             }
         }

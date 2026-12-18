@@ -25,6 +25,14 @@ class DestroyInvoiceRequest extends FormRequest {
         ];
     }
 
+    public function withValidator($validator) {
+        $validator->after(function ($validator) {
+            if ($this->invoice->credits()->exists()) {
+                $validator->errors()->add('help', __('admin/invoices.hasCredits'));
+            }
+        });
+    }
+
     public function commit() {
         return $this->invoice->delete();
     }

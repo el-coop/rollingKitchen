@@ -26,6 +26,10 @@ return [
         'name' => 'owner_type',
         'visible' => false
     ], [
+        'name' => 'credited_invoice_id',
+        'table' => 'invoices',
+        'visible' => false
+    ], [
         'name' => 'number',
         'table' => 'invoices',
         'filter' => [

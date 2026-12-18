@@ -35,5 +35,13 @@ return [
     'terms' => 'Terms of payment',
     'payNow' => '25% Down payment',
     'payLater' => '75% Remaining amount',
+    'creditInvoice' => 'Credit invoice',
+    'creditedInvoice' => 'Credit for invoice',
+    'notCreditable' => 'This invoice cannot be credited',
+    'creditQuantityTooHigh' => 'The quantity is higher than the quantity on the invoice',
+    'creditNothingSelected' => 'Select at least one line to credit',
+    'creditTooHigh' => 'The credit is higher than the amount that is left to credit on this invoice',
+    'creditNotNegative' => 'The total of a credit invoice has to be negative',
+    'hasCredits' => 'This invoice has a credit invoice. Delete the credit invoice first',
     'sent' => 'Sent'
 ];

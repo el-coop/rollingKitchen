@@ -24,7 +24,7 @@
                                     :class="{'is-hidden-phone': column.responsiveHidden}"/>
                             </template>
                             <td v-if="hasActions">
-                                <slot name="actions" :field="element" :on-update="replaceObject"></slot>
+                                <slot name="actions" :field="element" :on-update="replaceObject" :on-add="addObject"></slot>
                             </td>
                             <td v-if="action && deleteAllowed">
                                 <button class="button is-danger" type="button"
@@ -76,6 +76,11 @@ export default {
         },
 
         formButtonTextCallback: {
+            type: Function,
+            default: null
+        },
+
+        formUrlCallback: {
             type: Function,
             default: null
         },
@@ -210,6 +215,13 @@ export default {
             return value;
         },
 
+        addObject(object) {
+            this.fields.push(object);
+            if (this.sortBy) {
+                this.sort();
+            }
+        },
+
         replaceObject(object) {
             const editedId = this.fields.findIndex((item) => {
                 return item.id === object.id;
@@ -305,6 +317,10 @@ export default {
         url() {
             if (Object.keys(this.object).length === 0) {
                 return this.action;
+            }
+
+            if (this.formUrlCallback) {
+                return this.formUrlCallback(this.object);
             }
 
             return `${this.action}/${this.object.id}`;

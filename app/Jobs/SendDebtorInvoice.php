@@ -69,7 +69,7 @@ class SendDebtorInvoice implements ShouldQueue {
 		$number = $this->invoice->formattedNumber;
         $extra = ['amount' => $this->invoice->extra_amount, 'name' => $this->invoice->extra_name];
 
-        $invoiceService->generate($number, $this->invoice->items, $extra)
+        $invoiceService->generate($number, $this->invoice->items, $extra, null, null, $this->invoice->creditedInvoice?->formattedNumber)
 			->save("invoices/{$number}.pdf");
 
 

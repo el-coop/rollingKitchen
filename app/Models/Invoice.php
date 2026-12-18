@@ -42,11 +42,15 @@ class Invoice extends Model {
         return "{$padding}{$number}";
     }
 
+    static function subtotal($items) {
+        return collect($items)->sum(function ($item) {
+            return $item['quantity'] * $item['unitPrice'];
+        });
+    }
+
     static function totalWithTax($items) {
         $total = collect($items)->groupBy('tax')->map(function ($items, $tax) {
-            $subtotal = $items->sum(function ($item) {
-                return $item['quantity'] * $item['unitPrice'];
-            });
+            $subtotal = static::subtotal($items);
             return $subtotal + round($subtotal * $tax / 100, 2);
         })->sum();
 
@@ -57,6 +61,39 @@ class Invoice extends Model {
         $this->prefix = app('settings')->get('registration_year');
         $this->number = static::getNumber();
         $this->number_datatable = "{$this->prefix}-{$this->number}";
+    }
+
+    public function creditedInvoice() {
+        return $this->belongsTo(Invoice::class, 'credited_invoice_id');
+    }
+
+    public function credits() {
+        return $this->hasMany(Invoice::class, 'credited_invoice_id');
+    }
+
+    public function isCreditable() {
+        return $this->number != 0 && !$this->credited_invoice_id;
+    }
+
+    public function leftToCredit($except = null) {
+        $credited = $this->credits()->where('id', '!=', $except->id ?? 0)->get()->sum('total');
+        return round(static::totalWithTax($this->creditLines) + $this->extra_amount + $credited, 2);
+    }
+
+    public function getOwnerLanguageAttribute() {
+        return $this->owner instanceof Application ? $this->owner->kitchen->user->language : $this->owner->language;
+    }
+
+    public function getCreditLinesAttribute() {
+        return $this->items->map(function ($item) {
+            return [
+                'id' => $item->id,
+                'quantity' => $item->quantity,
+                'item' => $item->name === 'stagingFee' ? __('vue.stagingFee', [], $this->ownerLanguage) : $item->name,
+                'unitPrice' => $item->unit_price,
+                'tax' => $this->owner instanceof Application ? $this->tax : ($item->tax ?: $this->tax)
+            ];
+        });
     }
 
     public function getFormattedNumberAttribute() {
@@ -86,7 +123,7 @@ class Invoice extends Model {
     }
 
     public function getFullDataAttribute() {
-        $language = $this->owner instanceof Application ? $this->owner->kitchen->user->language : $this->owner->language;
+        $language = $this->ownerLanguage;
         $settings = app('settings');
 
         $pdfs = collect([]);
@@ -117,6 +154,18 @@ class Invoice extends Model {
                 $items = $invoiceService->getOutstandingItems($language);
                 $subject = $settings->get("invoices_default_subject_{$language}", '');
                 $message = $settings->get("invoices_default_email_{$language}", '');
+            }
+        }
+
+        if ($this->credited_invoice_id) {
+            $options = collect([]);
+            $pdfs = collect($pdfs)->map(function ($pdf) {
+                return ['name' => $pdf['name'], 'checked' => false];
+            });
+            $subject = __('admin/invoices.creditInvoice', [], $language) . " {$this->creditedInvoice->formattedNumber}";
+            $message = '';
+            if (!$individualTax) {
+                $taxOptions = [$this->tax => "{$this->tax}%"];
             }
         }
 
@@ -177,6 +226,7 @@ class Invoice extends Model {
                 'options' => $options,
                 'taxOptions' => $taxOptions,
                 'tax' => $this->tax,
+                'credit' => !!$this->credited_invoice_id,
                 'extra_name' => $this->extra_name,
                 'extra_amount' => $this->extra_amount
             ], [

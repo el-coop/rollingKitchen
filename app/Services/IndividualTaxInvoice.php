@@ -23,6 +23,7 @@ class IndividualTaxInvoice extends InvoiceFile {
     public $tax;
     public $extraAmount;
     public $extraName;
+    public $creditedNumber;
 
     public static function make($name = 'Invoice') {
         return new self($name);
@@ -117,6 +118,11 @@ class IndividualTaxInvoice extends InvoiceFile {
     public function extra($extraAmount, $extraName){
         $this->extraAmount = $extraAmount;
         $this->extraName = $extraName;
+        return $this;
+    }
+
+    public function credit($creditedNumber) {
+        $this->creditedNumber = $creditedNumber;
         return $this;
     }
 

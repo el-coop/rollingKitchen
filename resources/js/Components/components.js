@@ -10,6 +10,7 @@ export default function(app){
     app.component('toast', require('./Global/Toast').default);
     app.component('FireworksModal', require('./Global/FireworksModal').default);
     app.component('ConfirmationSubmit', require('./Global/ConfirmationSubmit').default);
+    app.component('CreditInvoiceModal', require('./Invoice/CreditInvoiceModal').default);
     app.component('InvoicePaymentsModal', require('./Invoice/InvoicePaymentsModal').default);
     app.component('ManageShiftWorkers', require('./Shift/ManageShiftWorkers').default);
     app.component('ExportWorkedHours', require('./Shift/ExportWorkedHours').default);
