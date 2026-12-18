@@ -10,6 +10,7 @@ namespace App\Services;
 
 use Carbon\Carbon;
 use ConsoleTVs\Invoices\Classes\Invoice as InvoiceFile;
+use ConsoleTVs\Invoices\Classes\PDF;
 use Illuminate\Support\Collection;
 
 
@@ -128,5 +129,9 @@ class IndividualTaxInvoice extends InvoiceFile {
 
     public function extraAmountFormatted() {
         return $this->formatNumber($this->extraAmount);
+    }
+
+    public function download($name = 'invoice') {
+        return PdfDownload::make(PDF::generate($this, $this->template), $name);
     }
 }

@@ -776,5 +776,29 @@ class InvoicingTest extends TestCase {
         Queue::assertNothingPushed();
     }
 
+    public function test_admin_can_preview_new_invoice() {
+        Queue::fake();
+        $response = $this->actingAs($this->user)->post(action('Admin\DebtorInvoiceController@store', $this->debtor), [
+            'items' => [['quantity' => 1, 'unitPrice' => 10, 'item' => 'test', 'tax' => 21]],
+            'tax' => 21,
+            'file_download' => true
+        ])->assertSuccessful();
 
+        $prefix = app('settings')->get('registration_year');
+        $this->assertPdfDownload($response, "{$prefix}-0.pdf");
+        Queue::assertNothingPushed();
+    }
+
+    public function test_admin_can_preview_existing_invoice() {
+        Queue::fake();
+        $invoice = $this->invoices->first();
+        $response = $this->actingAs($this->user)->patch(action('Admin\DebtorInvoiceController@update', [$this->debtor, $invoice]), [
+            'items' => [['quantity' => 1, 'unitPrice' => 10, 'item' => 'test', 'tax' => 21]],
+            'tax' => 21,
+            'file_download' => true
+        ])->assertSuccessful();
+
+        $this->assertPdfDownload($response, "{$invoice->formattedNumber}.pdf");
+        Queue::assertNothingPushed();
+    }
 }

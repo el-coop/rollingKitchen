@@ -13,6 +13,7 @@ use App\Models\TaxReview;
 use App\Models\Worker;
 use App\Http\Controllers\Controller;
 use App\Services\WorkedHoursService;
+use App\Services\PdfDownload;
 use Carbon\Carbon;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -70,7 +71,7 @@ class WorkerController extends Controller {
         $pdf->loadHtml(View::make('admin.workers.pdf', compact('worker', 'shifts', 'workerData', 'images')));
         $pdf->render();
 
-        return $pdf->stream("{$worker->user->name}.pdf");
+        return PdfDownload::make($pdf, $worker->user->name);
     }
 
     public function create() {

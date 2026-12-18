@@ -1468,6 +1468,36 @@ class ApplicationInvoiceTest extends TestCase {
 
     }
 
+    public function test_admin_can_preview_new_invoice() {
+        Queue::fake();
+        $this->kitchen->user->data = [1 => 'test', 2 => 'test', 3 => 'test', 4 => 'test', 5 => 'test'];
+        $this->kitchen->user->save();
+        $response = $this->actingAs($this->user)->post(action('Admin\ApplicationInvoiceController@store', $this->application), [
+            'items' => [['quantity' => 1, 'unitPrice' => 10, 'item' => 'test']],
+            'tax' => 21,
+            'file_download' => true
+        ])->assertSuccessful();
+
+        $prefix = app('settings')->get('registration_year');
+        $this->assertPdfDownload($response, "{$prefix}-0.pdf");
+        Queue::assertNothingPushed();
+    }
+
+    public function test_admin_can_preview_existing_invoice() {
+        Queue::fake();
+        $this->kitchen->user->data = [1 => 'test', 2 => 'test', 3 => 'test', 4 => 'test', 5 => 'test'];
+        $this->kitchen->user->save();
+        $invoice = $this->invoices->first();
+        $response = $this->actingAs($this->user)->patch(action('Admin\ApplicationInvoiceController@update', [$this->application, $invoice]), [
+            'items' => [['quantity' => 1, 'unitPrice' => 10, 'item' => 'test']],
+            'tax' => 21,
+            'file_download' => true
+        ])->assertSuccessful();
+
+        $this->assertPdfDownload($response, "{$invoice->formattedNumber}.pdf");
+        Queue::assertNothingPushed();
+    }
+
     public function test_developer_can_delete_invoice() {
         $invoice = $this->invoices->first();
         $this->actingAs($this->developer)->delete(action('Admin\ApplicationInvoiceController@destroy', $invoice))->assertSuccessful();

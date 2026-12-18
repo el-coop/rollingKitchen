@@ -123,8 +123,8 @@ class BandAdminTest extends TestCase {
 	}
 
 	public function test_admin_can_see_band_admin_pdf() {
-		//THIS IS IMPOSSIBLE TO TEST
-		$this->assertTrue(true);
+		$response = $this->actingAs($this->admin)->get(action('Admin\BandController@adminPdf', $this->bandAdmin))->assertSuccessful();
+		$this->assertPdfDownload($response, "{$this->bandAdmin->name}.pdf");
 	}
 
 	public function test_accountant_can_see_band_admin_pdf() {

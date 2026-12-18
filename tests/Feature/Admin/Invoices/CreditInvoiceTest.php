@@ -275,13 +275,14 @@ class CreditInvoiceTest extends TestCase {
     }
 
     public function test_admin_can_preview_credit() {
-        $this->expectOutputRegex('/^%PDF/');
         $credit = $this->creditDraft($this->debtorInvoice);
 
-        $this->actingAs($this->admin)->patchJson(action('Admin\CreditInvoiceController@update', $credit), [
+        $response = $this->actingAs($this->admin)->patchJson(action('Admin\CreditInvoiceController@update', $credit), [
             'items' => [['item' => 'high', 'quantity' => -1, 'unitPrice' => 500, 'tax' => 21]],
             'file_download' => true
         ])->assertSuccessful();
+
+        $this->assertPdfDownload($response, "{$credit->formattedNumber}.pdf");
 
         $this->assertEquals(-12931.05, $credit->fresh()->total);
     }

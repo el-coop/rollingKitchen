@@ -17,6 +17,7 @@ use App\Models\Field;
 use App\Models\Stage;
 use App\Services\BandMemberService;
 use App\Services\SetListService;
+use App\Services\PdfDownload;
 use Carbon\Carbon;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -138,7 +139,7 @@ class BandController extends Controller {
 		$pdf->loadHtml(View::make('admin.bandMember.pdf', compact('data', 'images')));
 		$pdf->render();
 
-		return $pdf->stream("{$bandAdmin->name}.pdf");
+		return PdfDownload::make($pdf, $bandAdmin->name);
 	}
 
 	public function showPdf(BandPdf $bandPdf) {
