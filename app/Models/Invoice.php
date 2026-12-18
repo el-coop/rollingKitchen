@@ -42,6 +42,12 @@ class Invoice extends Model {
         return "{$padding}{$number}";
     }
 
+    public function assignNumber() {
+        $this->prefix = app('settings')->get('registration_year');
+        $this->number = static::getNumber();
+        $this->number_datatable = "{$this->prefix}-{$this->number}";
+    }
+
     public function getFormattedNumberAttribute() {
         $padding = '';
         if (strlen($this->number) == 1) {
@@ -159,6 +165,7 @@ class Invoice extends Model {
                 'registrationYear' => (int) app('settings')->get('registration_year'),
                 'options' => $options,
                 'taxOptions' => $taxOptions,
+                'tax' => $this->tax,
                 'extra_name' => $this->extra_name,
                 'extra_amount' => $this->extra_amount
             ], [

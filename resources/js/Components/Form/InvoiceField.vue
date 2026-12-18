@@ -124,7 +124,7 @@ export default {
         }
 
         const headers = ['quantity', 'unitPrice', 'item', 'total'];
-        let tax = 21;
+        let tax = this.field.tax ?? 21;
 
         if (this.field.individualTax || false) {
             headers.splice(-2, 0, 'vat');
